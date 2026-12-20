@@ -3,6 +3,7 @@ import { allowedOrigins, corsOptions } from './config/corsPolicy.js';
 import { mountApiRoutes } from './routes/mountApiRoutes.js';
 import { respondError } from './utils/httpErrors.js';
 import { redactUrl } from './utils/redactUrl.js';
+import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -98,37 +99,49 @@ if (process.env.NODE_ENV === 'production') {
 
 app.use(cors(corsOptions()));
 
-// Database connection
-connectdb().then(() => {
-  if (process.env.NODE_ENV === 'production') logger.info('Database connected successfully');
-  startExpireListingsJob();
-  startAutoUnsuspendJob();
-  printBanner({
-    port: process.env.PORT || 4000,
-    env: process.env.NODE_ENV || 'development',
-    db: true,
-    imagekit: !!(process.env.IMAGEKIT_PUBLIC_KEY && process.env.IMAGEKIT_PRIVATE_KEY),
-    nvidia: !!process.env.NVIDIA_API_KEY,
-  });
-}).catch(err => {
-  logger.error('Database connection error', { error: err.message, stack: err.stack });
-  // Don't exit immediately - attempt to retry or continue without DB for health checks
-  logger.warn('Server will continue running for health checks, but database-dependent features may fail');
-
-  // Optionally retry connection in production
-  if (process.env.NODE_ENV === 'production') {
-    logger.info('Will retry database connection in 30 seconds...');
-    setTimeout(() => {
-      connectdb().then(() => {
-        logger.info('Database reconnected successfully');
-        startExpireListingsJob();
-        startAutoUnsuspendJob();
-      }).catch((retryErr) => {
-        logger.error('Database retry failed', { error: retryErr.message });
-      });
-    }, 30000);
+// Database connection (cached promise for serverless cold starts)
+let dbConnectPromise = null;
+export async function ensureDbConnected() {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+  if (!dbConnectPromise) {
+    dbConnectPromise = connectdb().catch(err => {
+      dbConnectPromise = null;
+      throw err;
+    });
   }
-});
+  await dbConnectPromise;
+  return mongoose.connection;
+}
+
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+  ensureDbConnected().then(() => {
+    if (process.env.NODE_ENV === 'production') logger.info('Database connected successfully');
+    startExpireListingsJob();
+    startAutoUnsuspendJob();
+    printBanner({
+      port: process.env.PORT || 4000,
+      env: process.env.NODE_ENV || 'development',
+      db: true,
+      imagekit: !!(process.env.IMAGEKIT_PUBLIC_KEY && process.env.IMAGEKIT_PRIVATE_KEY),
+      nvidia: !!process.env.NVIDIA_API_KEY,
+    });
+  }).catch(err => {
+    logger.error('Database connection error', { error: err.message, stack: err.stack });
+    logger.warn('Server will continue running for health checks, but database-dependent features may fail');
+    if (process.env.NODE_ENV === 'production') {
+      logger.info('Will retry database connection in 30 seconds...');
+      setTimeout(() => {
+        ensureDbConnected().then(() => {
+          logger.info('Database reconnected successfully');
+          startExpireListingsJob();
+          startAutoUnsuspendJob();
+        }).catch((retryErr) => {
+          logger.error('Database retry failed', { error: retryErr.message });
+        });
+      }, 30000);
+    }
+  });
+}
 
 // Health check routes (mounted early for reliability)
 app.use('/health', healthRouter);
@@ -229,8 +242,8 @@ app.use('*', (req, res) => {
 
 const port = process.env.PORT || 4000;
 
-// Start server
-if (process.env.NODE_ENV !== 'test') {
+// Start server (skipped on Vercel serverless and during tests)
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   server = app.listen(port, '0.0.0.0', () => {
     if (process.env.NODE_ENV === 'production') {
       logger.info('Server running', { port, host: '0.0.0.0' });

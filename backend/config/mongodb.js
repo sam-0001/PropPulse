@@ -42,14 +42,11 @@ const connectdb = async () => {
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
 
-    // In production, retry connection instead of exiting
-    if (process.env.NODE_ENV === 'production') {
+    // In long-running production servers, retry connection instead of exiting
+    if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
       console.log('🔄 Retrying connection in 5 seconds...');
       setTimeout(() => connectdb(), 5000);
     } else {
-      // In development, throw the error instead of exiting
-      // Let the calling code handle the error appropriately
-      console.error('Development mode: MongoDB connection failed');
       throw error;
     }
   }

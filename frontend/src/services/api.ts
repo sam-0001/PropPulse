@@ -2,10 +2,12 @@ import { createQueryCache } from '@buildestate/contracts';
 import type { AppointmentPage, PropertyDTO } from '@buildestate/contracts';
 import axios from 'axios';
 
-// API Base URL - uses env variable or falls back to localhost
+// API Base URL - uses env variable, same-origin /api in production, or localhost in dev
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
   ? `${import.meta.env.VITE_API_BASE_URL}/api`
-  : 'http://localhost:4000/api';
+  : import.meta.env.PROD
+    ? '/api'
+    : 'http://localhost:4000/api';
 
 // Create axios instance
 export const queryCache = createQueryCache();

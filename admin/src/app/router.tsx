@@ -56,6 +56,7 @@ function RouteError() {
     </main>
   );
 }
+const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
 export const router = createBrowserRouter([
   {
     element: <LoadingBoundary />,
@@ -95,4 +96,4 @@ export const router = createBrowserRouter([
       },
     ],
   },
-]);
+], { basename });

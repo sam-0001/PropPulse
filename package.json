@@ -1,6 +1,7 @@
 {
   "name": "buildestate",
   "private": true,
+  "type": "module",
   "description": "Convenience commands for running BuildEstate locally. Each app keeps its own dependencies.",
   "engines": {
     "node": ">=22.12.0"
@@ -13,6 +14,7 @@
     "smoke": "node scripts/smoke.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "test": "npm --prefix backend test && npm --prefix frontend test && npm --prefix admin test",
-    "build": "npm --prefix frontend run build && npm --prefix admin run build"
+    "build": "npm --prefix frontend run build && npm --prefix admin run build",
+    "build:vercel": "node scripts/build-vercel.mjs"
   }
 }
