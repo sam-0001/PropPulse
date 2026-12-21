@@ -34,7 +34,7 @@ const ContactPage: React.FC = () => {
   useSEO({
     title: 'Contact Us',
     description: 'Get in touch with PropPulse. We\'re here to help you find your dream property.',
-    url: 'https://buildestate.vercel.app/contact',
+    url: 'https://proppulse-blush.vercel.app/contact',
   });
 
   return (

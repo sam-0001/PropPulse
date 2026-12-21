@@ -111,7 +111,7 @@ function ActivityList({ view }: { view: ReturnType<typeof useListView> }) {
       const url = URL.createObjectURL(data.blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "buildestate-activity.csv";
+      anchor.download = "proppulse-activity.csv";
       document.body.append(anchor);
       anchor.click();
       anchor.remove();

@@ -15,7 +15,7 @@ const HomePage: React.FC = () => {
   useSEO({
     title: 'Find Flats, Villas & Apartments in India',
     description: 'PropPulse helps you find verified flats, villas, houses, and rentals across Mumbai, Delhi, Bangalore, Hyderabad, Ahmedabad, and Pune.',
-    url: 'https://buildestate.vercel.app',
+    url: 'https://proppulse-blush.vercel.app',
   });
 
   return (

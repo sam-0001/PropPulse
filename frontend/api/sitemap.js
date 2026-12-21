@@ -1,7 +1,7 @@
 // Vercel serverless function — generates a dynamic sitemap that includes live property pages.
 // Served at /sitemap.xml via the rewrite in vercel.json.
 
-const SITE_URL = (process.env.SITE_URL || 'https://buildestate.vercel.app').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://proppulse-blush.vercel.app').replace(/\/$/, '');
 const BACKEND_URL = process.env.VITE_API_BASE_URL || 'https://buildestate-api-prod.azurewebsites.net';
 
 const STATIC_PAGES = [

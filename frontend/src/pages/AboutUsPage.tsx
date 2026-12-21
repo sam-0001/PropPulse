@@ -13,7 +13,7 @@ const AboutUsPage: React.FC = () => {
   useSEO({
     title: 'About PropPulse — Curated Real Estate in India',
     description: 'PropPulse is a modern real estate platform serving homebuyers and sellers across Mumbai, Delhi, Bangalore, Ahmedabad, and Pune. Learn about our mission and team.',
-    url: 'https://buildestate.vercel.app/about',
+    url: 'https://proppulse-blush.vercel.app/about',
   });
 
   return (

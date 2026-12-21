@@ -274,7 +274,7 @@ const AIPropertyHubPage: React.FC = () => {
   useSEO({
     title: 'AI Property Hub — Search Flats & Houses in India with NVIDIA-hosted models',
     description: 'Search for flats, villas, and apartments across India using AI. PropPulse scrapes live listings from 99acres, MagicBricks, and Housing.com, then ranks results with NVIDIA-hosted models.',
-    url: 'https://buildestate.vercel.app/ai-hub',
+    url: 'https://proppulse-blush.vercel.app/ai-hub',
   });
 
   /* ── AI Hub disabled → show "download & run locally" page ── */

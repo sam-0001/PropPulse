@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_URL = 'https://buildestate.vercel.app';
+const SITE_URL = 'https://proppulse-blush.vercel.app';
 const DEFAULT_TITLE = 'PropPulse - Curated Real Estate | Find Your Dream Home';
 const DEFAULT_DESCRIPTION = 'Browse verified flats, villas, houses, and rentals across India and schedule viewings directly with PropPulse.';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;

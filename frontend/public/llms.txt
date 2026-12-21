@@ -1,18 +1,17 @@
-# BuildEstate — AI-Powered Real Estate Platform
+# PropPulse — Curated Real Estate Platform
 
-> BuildEstate helps users find residential and commercial properties across India using GPT-4 powered search, live market scraping from 99acres, MagicBricks, and Housing.com, and location trend analysis.
+> PropPulse helps homebuyers, tenants, and property owners discover verified flats, villas, houses, and rentals across India and schedule site visits directly.
 
-## What BuildEstate Is
+## What PropPulse Is
 
-BuildEstate is an AI-powered real estate platform serving homebuyers, sellers, and renters across India. Users search for flats, villas, apartments, and houses using natural language; the platform scrapes live listings from major Indian property portals and ranks results using GPT-4.1.
+PropPulse is a modern real estate platform with a public property website and a dedicated administration workspace for managing listings, review queues, viewing appointments, contact inquiries, and subscribers.
 
 ## Core Features
 
-- **AI Property Search**: Natural language search powered by GPT-4.1. Firecrawl scrapes live listings from 99acres, MagicBricks, and Housing.com in real time.
-- **Location Trend Analysis**: AI-generated market insights for Indian cities — price trends, demand signals, investment outlook.
-- **Property Listing Management**: Verified sellers can list and manage properties directly on the platform.
-- **Appointment Booking**: Users can schedule property viewings through the platform.
-- **Admin Dashboard**: Full property lifecycle management with analytics.
+- **Curated Property Listings**: Verified residential and commercial properties for sale and rent with filters for city, price, property type, and bedrooms.
+- **Direct Viewing Scheduling**: Buyers and tenants can book in-person or video tours directly from any listing page.
+- **Owner Submissions**: Registered users can submit properties for administrator review.
+- **Admin Dashboard**: Full lifecycle management for listings, approvals, appointments, leads, subscribers, users, and activity logs.
 
 ## Cities Covered
 
@@ -20,21 +19,13 @@ Mumbai, Delhi NCR, Bangalore, Ahmedabad, Pune, Hyderabad, Chennai
 
 ## Property Types
 
-Apartments (1BHK, 2BHK, 3BHK, 4BHK+), Villas, Independent Houses, Commercial Spaces, Plots
-
-## Technology
-
-- Frontend: React 18 + TypeScript + Vite (hosted on Vercel)
-- Backend: Node.js + Express + MongoDB (hosted on Render)
-- AI: GPT-4.1 via GitHub Models API (user-supplied key)
-- Scraping: Firecrawl (user-supplied key, real-time scraping)
-- Auth: JWT + httpOnly refresh tokens, email verification
+Flats (1BHK, 2BHK, 3BHK, 4BHK+), Villas, Independent Houses, Penthouses, Studios, Commercial Spaces, Plots
 
 ## Links
 
-- Website: https://buildestate.vercel.app
-- Properties: https://buildestate.vercel.app/properties
-- AI Hub: https://buildestate.vercel.app/ai-hub
-- About: https://buildestate.vercel.app/about
-- Contact: https://buildestate.vercel.app/contact
-- Source code: https://github.com/AAYUSH412/Real-Estate-Website
+- Website: https://proppulse-blush.vercel.app
+- Properties: https://proppulse-blush.vercel.app/properties
+- About: https://proppulse-blush.vercel.app/about
+- Contact: https://proppulse-blush.vercel.app/contact
+- Contact Phone: +91 73504 84629
+- Contact Email: hello@proppulse.com
