@@ -266,10 +266,18 @@ app.get('/api/products/single/:id', (req, res) => {
 });
 
 // Public forms & newsletter
-app.post('/api/forms/submitform', (req, res) => {
-  const lead = { _id: oid(crypto.randomInt(410000, 499999)), name: req.body.name || 'Visitor', email: req.body.email || '', phone: req.body.phone || '', message: req.body.message || '', status: 'new', adminNote: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), version: 0 };
+app.post('/api/forms/submit', (req, res) => {
+  const name = String(req.body.name || 'Visitor').trim();
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const phone = String(req.body.phone || '').trim();
+  const message = String(req.body.message || '').trim();
+  if (!name || !email || !message) {
+    return res.status(400).json({ success: false, message: 'Name, email, and message are required.' });
+  }
+  const lead = { _id: oid(crypto.randomInt(410000, 499999)), name, email, phone, message, status: 'new', adminNote: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), version: 0 };
   db().leads.unshift(lead);
-  res.status(201).json({ success: true, message: 'Thank you! Your message has been received.' });
+  pushLog('new_lead', 'lead', lead.name);
+  res.status(201).json({ success: true, lead, message: 'Thank you! Your inquiry has been received.' });
 });
 app.post('/api/news/newsdata', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -279,6 +287,8 @@ app.post('/api/news/newsdata', (req, res) => {
   }
   res.json({ success: true, message: 'Subscribed to PropPulse updates!' });
 });
+app.post('/api/news/confirm', (_req, res) => res.json({ success: true, message: 'Subscription confirmed.' }));
+app.post('/api/news/unsubscribe', (_req, res) => res.json({ success: true, message: 'You have been unsubscribed.' }));
 
 // Auth — User
 app.post('/api/users/login', (req, res) => {
@@ -316,6 +326,8 @@ app.put('/api/users/me', requireUser, (req, res) => {
   if (req.body.name) req.user.name = String(req.body.name).trim();
   res.json({ success: true, user: publicUser(req.user), message: 'Profile updated (demo mode).' });
 });
+app.post('/api/users/forgot', (_req, res) => res.json({ success: true, message: 'If an account with that email exists, a reset link has been sent (demo mode).' }));
+app.post('/api/users/resend-verification', (_req, res) => res.json({ success: true, message: 'Verification email skipped in demo mode — accounts are auto-verified.' }));
 
 // Auth — Admin
 app.post('/api/users/admin', (req, res) => {
@@ -459,10 +471,20 @@ app.put('/api/admin/appointments/status', requireAdmin, (req, res) => {
   if (!a) return res.status(404).json({ success: false, message: 'Appointment not found' });
   if (req.body.status) a.status = req.body.status;
   if (req.body.meetingLink !== undefined) a.meetingLink = req.body.meetingLink;
+  if (req.body.reason !== undefined) a.cancelReason = req.body.reason;
   if (req.body.cancelReason !== undefined) a.cancelReason = req.body.cancelReason;
   a.version += 1;
   pushLog('update_appointment', 'appointment', a.propertySnapshot?.title || 'Appointment');
   res.json({ success: true, appointment: a, message: 'Appointment updated (demo mode).' });
+});
+app.put('/api/appointments/update-meeting', requireAdmin, (req, res) => {
+  const a = db().appointments.find(item => item._id === req.body.appointmentId);
+  if (!a) return res.status(404).json({ success: false, message: 'Appointment not found' });
+  if (req.body.meetingLink !== undefined) a.meetingLink = req.body.meetingLink;
+  if (req.body.meetingPlatform !== undefined) a.meetingPlatform = req.body.meetingPlatform;
+  a.version += 1;
+  pushLog('update_meeting', 'appointment', a.propertySnapshot?.title || 'Appointment');
+  res.json({ success: true, appointment: a, message: 'Meeting link updated (demo mode).' });
 });
 app.get('/api/admin/users', requireAdmin, (req, res) => {
   let rows = [...db().users];
@@ -512,6 +534,66 @@ app.get('/api/admin/subscribers', requireAdmin, (req, res) => {
   if (req.query.status && req.query.status !== 'all') rows = rows.filter(s => s.status === req.query.status);
   const { slice, pagination } = paginate(rows, req.query, 20);
   res.json({ success: true, subscribers: slice, pagination });
+});
+app.put('/api/admin/subscribers/:id/suppress', requireAdmin, (req, res) => {
+  const sub = db().subscribers.find(s => s._id === req.params.id);
+  if (!sub) return res.status(404).json({ success: false, message: 'Subscriber not found' });
+  sub.status = 'unsubscribed'; sub.unsubscribedAt = new Date().toISOString(); sub.version += 1;
+  pushLog('suppress_subscriber', 'subscriber', sub.email);
+  res.json({ success: true, message: 'Address suppressed (demo mode).' });
+});
+app.put('/api/admin/users/:id/suspend', requireAdmin, (req, res) => {
+  const u = db().users.find(item => item._id === req.params.id);
+  if (!u) return res.status(404).json({ success: false, message: 'User not found' });
+  u.status = 'suspended'; u.suspendReason = req.body.reason || 'Suspended by admin'; u.suspendedAt = new Date().toISOString(); u.version += 1;
+  pushLog('suspend_user', 'user', u.name);
+  res.json({ success: true, user: adminUser(u), message: 'User suspended (demo mode).' });
+});
+app.put('/api/admin/users/:id/ban', requireAdmin, (req, res) => {
+  const u = db().users.find(item => item._id === req.params.id);
+  if (!u) return res.status(404).json({ success: false, message: 'User not found' });
+  u.status = 'banned'; u.banReason = req.body.reason || 'Banned by admin'; u.bannedAt = new Date().toISOString(); u.version += 1;
+  pushLog('ban_user', 'user', u.name);
+  res.json({ success: true, user: adminUser(u), message: 'User banned (demo mode).' });
+});
+app.put('/api/admin/users/:id/unban', requireAdmin, (req, res) => {
+  const u = db().users.find(item => item._id === req.params.id);
+  if (!u) return res.status(404).json({ success: false, message: 'User not found' });
+  u.status = 'active'; u.version += 1;
+  pushLog('unban_user', 'user', u.name);
+  res.json({ success: true, user: adminUser(u), message: 'User restored (demo mode).' });
+});
+app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
+  const idx = db().users.findIndex(item => item._id === req.params.id);
+  if (idx === -1) return res.status(404).json({ success: false, message: 'User not found' });
+  const [removed] = db().users.splice(idx, 1);
+  pushLog('delete_user', 'user', removed.name);
+  res.json({ success: true, message: 'User archived (demo mode).' });
+});
+app.post('/api/admin/properties/bulk-approve', requireAdmin, (req, res) => {
+  const ids = req.body.propertyIds || [];
+  db().properties.filter(p => ids.includes(p._id)).forEach(p => { p.status = 'active'; p.publishedAt = new Date().toISOString(); p.version += 1; });
+  res.json({ success: true, message: 'Selected listings approved (demo mode).' });
+});
+app.post('/api/admin/properties/bulk-reject', requireAdmin, (req, res) => {
+  const ids = req.body.propertyIds || [];
+  db().properties.filter(p => ids.includes(p._id)).forEach(p => { p.status = 'rejected'; p.rejectionReason = req.body.reason || 'Rejected'; p.version += 1; });
+  res.json({ success: true, message: 'Selected listings rejected (demo mode).' });
+});
+app.post('/api/admin/properties/bulk-delete', requireAdmin, (req, res) => {
+  const ids = req.body.propertyIds || [];
+  db().properties.filter(p => ids.includes(p._id)).forEach(p => { p.status = 'archived'; p.archivedAt = new Date().toISOString(); p.version += 1; });
+  res.json({ success: true, message: 'Selected listings archived (demo mode).' });
+});
+app.post('/api/admin/users/bulk-suspend', requireAdmin, (req, res) => {
+  const ids = req.body.userIds || [];
+  db().users.filter(u => ids.includes(u._id)).forEach(u => { u.status = 'suspended'; u.suspendReason = req.body.reason || 'Suspended'; u.version += 1; });
+  res.json({ success: true, message: 'Selected users suspended (demo mode).' });
+});
+app.post('/api/admin/users/bulk-ban', requireAdmin, (req, res) => {
+  const ids = req.body.userIds || [];
+  db().users.filter(u => ids.includes(u._id)).forEach(u => { u.status = 'banned'; u.banReason = req.body.reason || 'Banned'; u.version += 1; });
+  res.json({ success: true, message: 'Selected users banned (demo mode).' });
 });
 app.get('/api/admin/activity-logs', requireAdmin, (req, res) => {
   const { slice, pagination } = paginate(db().logs, req.query, 25);
