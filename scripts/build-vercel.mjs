@@ -5,7 +5,9 @@ import { APPS, ROOT, appPath, run } from './lib.mjs';
 for (const app of APPS) {
   if (!existsSync(appPath(app, 'node_modules'))) {
     console.log(`\nInstalling ${app} dependencies...`);
-    const args = app === 'backend' ? ['ci', '--omit=dev', '--no-audit', '--no-fund'] : ['ci', '--no-audit', '--no-fund'];
+    const args = app === 'backend'
+      ? ['ci', '--omit=dev', '--no-audit', '--no-fund']
+      : ['ci', '--include=dev', '--no-audit', '--no-fund'];
     await run('npm', args, { cwd: appPath(app) });
   }
 }

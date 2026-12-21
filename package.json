@@ -16,5 +16,10 @@
     "test": "npm --prefix backend test && npm --prefix frontend test && npm --prefix admin test",
     "build": "npm --prefix frontend run build && npm --prefix admin run build",
     "build:vercel": "node scripts/build-vercel.mjs"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
   }
 }

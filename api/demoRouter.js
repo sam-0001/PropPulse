@@ -1,13 +1,10 @@
 // Lightweight in-memory demo API mounted ONLY when MONGO_URI is unset on Vercel.
 // Automatically bypassed the moment a real MONGO_URI is configured.
-import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import jwt from 'jsonwebtoken';
 import { pageDTO } from '../shared/contracts/index.js';
-
-const require = createRequire(import.meta.url);
-const express = require('../backend/node_modules/express');
-const cookieParser = require('../backend/node_modules/cookie-parser');
-const jwt = require('../backend/node_modules/jsonwebtoken');
 
 const JWT_SECRET = () => process.env.JWT_SECRET || 'proppulse-demo-secret-key';
 const ADMIN_EMAIL = () => (process.env.ADMIN_EMAIL || 'admin@example.com').toLowerCase();
