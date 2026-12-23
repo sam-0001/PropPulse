@@ -36,6 +36,10 @@ const LeadDetail = lazy(() =>
 );
 const Subscribers = lazy(() => import("@/features/subscribers/subscribers"));
 const Activity = lazy(() => import("@/features/activity/activity"));
+const CrmPipeline = lazy(() => import("@/features/crm/pipeline"));
+const CrmInbox = lazy(() => import("@/features/crm/inbox"));
+const CrmContacts = lazy(() => import("@/features/crm/contacts"));
+const CrmSettings = lazy(() => import("@/features/crm/settings"));
 const NotFound = lazy(() =>
   import("@/components/layout/shell").then((module) => ({
     default: module.NotFound,
@@ -87,6 +91,11 @@ export const router = createBrowserRouter([
               { path: "/appointments/:id", element: <AppointmentDetail /> },
               { path: "/leads", element: <Leads /> },
               { path: "/leads/:id", element: <LeadDetail /> },
+              { path: "/crm", element: <Navigate to="/crm/pipeline" replace /> },
+              { path: "/crm/pipeline", element: <CrmPipeline /> },
+              { path: "/crm/inbox", element: <CrmInbox /> },
+              { path: "/crm/contacts", element: <CrmContacts /> },
+              { path: "/crm/settings", element: <CrmSettings /> },
               { path: "/subscribers", element: <Subscribers /> },
               { path: "/activity", element: <Activity /> },
               { path: "*", element: <NotFound /> },

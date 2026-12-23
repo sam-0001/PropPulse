@@ -11,6 +11,10 @@ import {
   History,
   LogOut,
   ShieldCheck,
+  Kanban,
+  MessageSquare,
+  ContactRound,
+  Settings2,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { toast } from "sonner";
@@ -115,6 +119,15 @@ function Navigation() {
             ],
           },
           {
+            label: "Mini CRM",
+            items: [
+              { path: "/crm/pipeline", label: "Pipeline", icon: Kanban },
+              { path: "/crm/inbox", label: "WhatsApp inbox", icon: MessageSquare },
+              { path: "/crm/contacts", label: "Contacts", icon: ContactRound },
+              { path: "/crm/settings", label: "CRM settings", icon: Settings2 },
+            ],
+          },
+          {
             label: "People",
             items: [
               { path: "/users", label: "Users", icon: Users },
@@ -213,6 +226,7 @@ export default function Shell() {
     users: "Users",
     appointments: "Appointments",
     leads: "Contact inbox",
+    crm: "Mini CRM",
     subscribers: "Subscribers",
     activity: "Activity logs",
     dashboard: "Dashboard",
@@ -220,11 +234,19 @@ export default function Shell() {
   const segment = path.split("/")[1];
   const section = destinations[segment] || "Page not found";
   const deep =
-    ["properties", "reviews", "users", "appointments", "leads"].includes(
+    ["properties", "reviews", "users", "appointments", "leads", "crm"].includes(
       segment,
     ) && path.split("/").filter(Boolean).length > 1;
   const pageTitle =
-    path === "/properties/new"
+    segment === "crm"
+      ? path.includes("/inbox")
+        ? "WhatsApp inbox"
+        : path.includes("/contacts")
+          ? "Contacts"
+          : path.includes("/settings")
+            ? "CRM settings"
+            : "Pipeline"
+      : path === "/properties/new"
       ? "Add property"
       : path.endsWith("/edit")
         ? "Edit property"
@@ -239,7 +261,7 @@ export default function Shell() {
         Skip to content
       </a>
       <Navigation />
-      <SidebarInset>
+      <SidebarInset className="min-w-0 overflow-x-clip">
         <header className="shell-header">
           <div className="flex min-w-0 items-center gap-3">
             <SidebarTrigger aria-label="Toggle navigation" />

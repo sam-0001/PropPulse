@@ -33,6 +33,7 @@ import {
   getEnhancedOverview,
 } from '../controller/adminController.js';
 import { listModels, createModel, updateModel, deleteModel, reorderModels, testModel } from '../controller/aiModelController.js';
+import crmRoutes from './crmRoutes.js';
 import { adminProtect } from '../middleware/authMiddleware.js';
 import { registry } from '../utils/circuitBreaker.js';
 
@@ -49,6 +50,7 @@ router.get('/leads/:id', getLeadDetails);
 router.put('/leads/:id', updateLead);
 router.get('/subscribers', listSubscribers);
 router.put('/subscribers/:id/suppress', suppressSubscriber);
+router.use('/crm', crmRoutes);
 
 router.get('/stats', getAdminStats);
 router.get('/appointments', getAllAppointments);

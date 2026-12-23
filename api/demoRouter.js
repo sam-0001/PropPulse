@@ -5,6 +5,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import jwt from 'jsonwebtoken';
 import { pageDTO } from '../shared/contracts/index.js';
+import { createDemoCrmState, mountDemoCrmRoutes } from './demoCrm.js';
 
 const JWT_SECRET = () => process.env.JWT_SECRET || 'proppulse-demo-secret-key';
 const ADMIN_EMAIL = () => (process.env.ADMIN_EMAIL || 'admin@example.com').toLowerCase();
@@ -181,7 +182,8 @@ function createDemoState() {
     datasets: [{ label: 'Property detail API requests', data: dailyVolumes, borderColor: '#0D9488', backgroundColor: 'rgba(13, 148, 136, 0.12)', tension: 0.4, fill: true }],
   };
 
-  return { users, properties, appointments, leads, subscribers, logs, viewsData };
+  const crm = createDemoCrmState(properties);
+  return { users, properties, appointments, leads, subscribers, logs, viewsData, crm };
 }
 
 let state = null;
@@ -605,5 +607,7 @@ app.get('/api/admin/activity-logs/export', requireAdmin, (_req, res) => {
   res.setHeader('Content-Disposition', 'attachment; filename="proppulse-demo-logs.csv"');
   res.send(lines.join('\n'));
 });
+
+mountDemoCrmRoutes(app, { db, requireAdmin, pushLog });
 
 export default app;

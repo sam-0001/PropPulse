@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useParams, useBlocker, useBeforeUnload } from "react-router-dom";
+import { Link, useNavigate, useParams, useBlocker, useBeforeUnload } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import type { LeadDTO, LeadPage } from "@buildestate/contracts";
+import { Kanban } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { queryClient } from "@/app/query-client";
 import { queryString } from "@/features/properties/api";
 import { dateLabel } from "@/features/properties/helpers";
 import {
@@ -117,6 +119,7 @@ export function LeadDetail() {
   return query.data ? <LeadEditor key={id} initial={query.data.lead} /> : null;
 }
 function LeadEditor({ initial }: { initial: LeadDTO }) {
+  const navigate = useNavigate();
   const [record, setRecord] = useState(initial);
   const [status, setStatus] = useState(record.status);
   const [note, setNote] = useState(record.adminNote || "");
@@ -127,6 +130,21 @@ function LeadEditor({ initial }: { initial: LeadDTO }) {
       event.preventDefault();
       event.returnValue = "";
     }
+  });
+  const promoteMutation = useMutation({
+    mutationFn: () =>
+      api.request<{ contact: { _id: string } }>("/api/admin/crm/leads/promote", {
+        method: "POST",
+        body: JSON.stringify({ leadId: record._id }),
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["crm"] });
+      toast.success("Lead added to CRM Pipeline");
+      navigate("/crm/pipeline");
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Could not promote lead");
+    },
   });
   const mutation = useMutation({
     mutationFn: () =>
@@ -153,11 +171,20 @@ function LeadEditor({ initial }: { initial: LeadDTO }) {
         title={record.name}
         description={`${record.email} · ${dateLabel(record.createdAt)}`}
       />
-      <Button variant="outline" className="self-start" asChild>
-        <Link to={`/activity?targetType=lead&targetId=${record._id}`}>
-          View inquiry activity
-        </Link>
-      </Button>
+      <div className="flex items-center gap-2 self-start">
+        <Button
+          disabled={promoteMutation.isPending}
+          onClick={() => promoteMutation.mutate()}
+        >
+          <Kanban className="size-4" aria-hidden="true" />
+          {promoteMutation.isPending ? "Adding…" : "Add to CRM Pipeline"}
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to={`/activity?targetType=lead&targetId=${record._id}`}>
+            View inquiry activity
+          </Link>
+        </Button>
+      </div>
       <div className="dashboard-columns">
         <Card>
           <CardHeader>

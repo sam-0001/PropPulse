@@ -65,8 +65,15 @@ app.use(helmet({
 }));
 app.use(compression());
 
-// Middleware — 500kb is plenty; 50mb was dangerously large
-app.use(express.json({ limit: '500kb' }));
+// Middleware — 500kb is plenty; capture rawBody on signed Meta webhook routes.
+app.use(express.json({
+  limit: '500kb',
+  verify: (req, _res, buf) => {
+    if (req.originalUrl && req.originalUrl.startsWith('/api/webhooks/')) {
+      req.rawBody = buf.toString('utf8');
+    }
+  },
+}));
 app.use(express.urlencoded({ extended: true, limit: '500kb' }));
 app.use(cookieParser()); // admin refresh token lives in an httpOnly cookie
 

@@ -248,7 +248,7 @@
     @apply flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-5;
   }
   .shell-main {
-    @apply flex-1 px-5 py-10 md:px-10;
+    @apply flex-1 min-w-0 px-5 py-10 md:px-10;
   }
   .shell-footer {
     @apply flex flex-wrap justify-between gap-2 border-t px-6 py-4 text-xs text-muted-foreground;
@@ -384,6 +384,7 @@
     flex-direction: column;
     gap: 24px;
     width: 100%;
+    min-width: 0;
     max-width: 1600px;
     margin-inline: auto;
   }
@@ -584,6 +585,11 @@
   }
   [data-slot="native-select-wrapper"] {
     width: 100%;
+  }
+  [data-slot="native-select"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: none;
   }
   [data-slot="native-select"] option {
     background: var(--popover);
