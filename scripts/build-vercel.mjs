@@ -3,7 +3,8 @@ import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { APPS, ROOT, appPath, run } from './lib.mjs';
 
 for (const app of APPS) {
-  if (!existsSync(appPath(app, 'node_modules'))) {
+  // Always sync deps on Vercel so cached node_modules never miss newly added packages.
+  if (process.env.VERCEL || !existsSync(appPath(app, 'node_modules'))) {
     console.log(`\nInstalling ${app} dependencies...`);
     const args = app === 'backend'
       ? ['ci', '--omit=dev', '--no-audit', '--no-fund']
